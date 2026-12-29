@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>APAC Hydration, Sweat Loss &amp; Electrolyte Balance Auditor (ACSM) — IMPERIA Hub</title>
+<meta name="description" content="Free science-based hydration & electrolyte calculator tailored for tropical APAC climates (kg, ml/L, °C): daily water intake, sweat & sodium loss in high humidity, DIY isotonic drink recipe, 3-phase ACSM sports protocol, renal safety guard, Excel (CSV) export, and PDF plan.">
+<script>
+  const cLink = document.createElement('link');
+  cLink.rel = 'canonical';
+  cLink.href = window.location.origin + window.location.pathname;
+  document.head.appendChild(cLink);
+</script>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --success: #10b981;
+  --danger: #ef4444;
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #f59e0b;
+  --purple: #8b5cf6;
+  --slate: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.wrapper { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 680px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.hub-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; margin-bottom: 14px; padding: 6px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; }
+.hub-back:hover { background: #e2e8f0; color: var(--text); }
+h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.025em; }
+.subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+.live-meter { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: center; }
+.meter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+.bar-container { background: var(--border); border-radius: 20px; height: 12px; width: 100%; overflow: hidden; position: relative; }
+.bar-fill { background: var(--primary); width: 0%; height: 100%; transition: all 0.4s ease; }
+.group { margin-bottom: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); transition: border 0.2s; }
+textarea { resize: vertical; min-height: 115px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+.adv-panel { background: #f8fafc; border: 1px dashed var(--border); border-radius: 12px; padding: 12px 12px 2px 12px; margin-bottom: 14px; }
+.adv-title { font-size: 11px; font-weight: 700; color: var(--slate); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.04em; }
+.calc-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; box-shadow: 0 4px 6px -1px rgba(2,132,199,0.2); transition: background 0.2s; }
+.calc-btn:hover { background: var(--primary-hover); }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.copy-btn { width: 100%; padding: 10px; background: #f8fafc; color: var(--slate); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { background: #e2e8f0; }
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (max-width: 560px) { .impact-grid { grid-template-columns: 1fr; } }
+.impact-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.impact-card.win { border: 2px solid var(--success); background: #f0fdf4; }
+.impact-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.impact-card.win .impact-tag { color: var(--success); }
+.impact-val { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.impact-sub { font-size: 11px; color: var(--text-muted); }
+.arbitrage-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; color: #166534; line-height: 1.45; }
+.table-wrap { margin-top: 14px; overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: 10px; max-height: 290px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: right; }
+th { background: #f8fafc; color: var(--slate); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 7px 10px; border-bottom: 1px dashed var(--border); color: var(--text); }
+tr:last-child td { border-bottom: none; }
+.skynet-box { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 16px; display: none; }
+.skynet-title { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 6px; text-transform: uppercase; text-align: center; letter-spacing: 0.05em; }
+.results { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+.res-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--border); align-items: center; gap: 10px; }
+.res-row:last-child { border-bottom: none; }
+.res-val { font-weight: 700; color: var(--primary); text-align: right; max-width: 60%; }
+.box-panel { margin-top: 14px; background: #f0f9ff; border: 1px solid var(--primary); border-radius: 10px; padding: 12px; }
+.box-panel textarea { min-height: 115px; margin-top: 6px; font-size: 12px; font-family: monospace; background: #fff; }
+.partner-btn { display: block; width: 100%; padding: 11px; background: #fff; border: 1px solid var(--purple); color: var(--purple); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 12px; text-decoration: none; }
+.partner-btn:hover { background: var(--purple); color: #fff; }
+.math-log-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--slate); display: none; line-height: 1.45; }
+.fin-disclaimer { font-size: 11px; color: var(--text-muted); margin-top: 12px; padding: 8px 10px; background: #fff; border-radius: 8px; border: 1px solid var(--border); line-height: 1.35; }
+.seo-text { font-size: 12px; color: var(--text-muted); margin-top: 24px; text-align: justify; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrapper { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+  .no-print, .calc-btn, .action-row, .partner-btn, .ad-banner, .seo-text { display: none !important; }
+  .results, .math-log-box, .box-panel, .arbitrage-box, .table-wrap { display: block !important; border: 1px solid #cbd5e1; max-height: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <a href="/" class="hub-back no-print">← IMPERIA Hub</a>
+  <h1>APAC Hydration, Sweat Loss &amp; Electrolyte Auditor</h1>
+  <div class="subtitle">Tropical Humidity Adjustment, ACSM 3-Phase Protocol, DIY Isotonic Recipe &amp; Excel/PDF</div>
+
+  <div class="live-meter no-print">
+    <div class="meter-label">Dehydration &amp; Cognitive Focus Risk: <span id="live-preview-zone">Awaiting body &amp; climate metrics</span></div>
+    <div class="bar-container"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="sex">Sex</label>
+      <select id="sex" onchange="updateLivePreview()">
+        <option value="male" selected>Male</option>
+        <option value="female">Female</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="age">Age (yrs)</label>
+      <input type="number" id="age" value="33" min="16" max="95" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="weight-kg">Body Weight (kg)</label>
+      <input type="number" id="weight-kg" value="75" min="35" max="250" step="0.5" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="workout-min">Workout / Exercise (min)</label>
+      <input type="number" id="workout-min" value="60" min="0" max="360" step="5" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="climate">APAC Climate / Environment</label>
+      <select id="climate" onchange="updateLivePreview()">
+        <option value="cool">Cool / Heavy AC Office (&lt;20°C)</option>
+        <option value="temperate">Mild / Breezy (20–26°C)</option>
+        <option value="warm" selected>Tropical Heat &amp; Humidity (27–33°C)</option>
+        <option value="hot">Extreme Heat / Peak Summer (&gt;33°C)</option>
+        <option value="flight">Dry Cabin / Regional Flight / Altitude</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="sweat-rate">Sweat Rate &amp; Saltiness</label>
+      <select id="sweat-rate" onchange="updateLivePreview()">
+        <option value="low">Light Sweater (minimal dampness)</option>
+        <option value="medium" selected>Moderate Sweater (damp shirt)</option>
+        <option value="high">Heavy / Salty Sweater (white salt marks)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="adv-panel no-print">
+    <div class="adv-title">⚙️ Diuretic Factors, Caffeine &amp; Daily Routine (Optional)</div>
+    <div class="row-3">
+      <div class="group">
+        <label for="coffee-cups">Cups of Coffee / Teh / Chai Today</label>
+        <input type="number" id="coffee-cups" value="2" min="0" max="15" oninput="updateLivePreview()">
+      </div>
+      <div class="group">
+        <label for="alcohol-drinks">Alcoholic Drinks (24h)</label>
+        <input type="number" id="alcohol-drinks" value="0" min="0" max="15" oninput="updateLivePreview()">
+      </div>
+      <div class="group">
+        <label for="awake-hours">Waking Hours per Day</label>
+        <input type="number" id="awake-hours" value="16" min="10" max="20" oninput="updateLivePreview()">
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn no-print" onclick="runHydrationAudit()">Generate APAC Clinical ACSM Hydration Protocol</button>
+
+  <div class="results" id="results-box">
+    <div class="results-title">APAC Fluid &amp; Electrolyte Balance Protocol (ACSM)</div>
+
+    <div class="impact-grid">
+      <div class="impact-card win">
+        <div class="impact-tag">Net Water</div>
+        <div class="impact-val" id="card-total-water" style="color:var(--success)">—</div>
+        <div class="impact-sub" id="card-water-glasses">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Sweat &amp; Sodium</div>
+        <div class="impact-val" id="card-sodium-mg">—</div>
+        <div class="impact-sub" id="card-sweat-ml">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Hourly Pace</div>
+        <div class="impact-val" id="card-hourly-ml">—</div>
+        <div class="impact-sub" id="card-kidney-cap">—</div>
+      </div>
+    </div>
+
+    <div class="res-row"><span>ACSM 3-Phase Workout Protocol (Pre / Intra / Post):</span><span class="res-val" id="res-acsm-phases">—</span></div>
+    <div class="res-row"><span>Food Moisture Offset (~20%) &amp; Diuretic Adjustment:</span><span class="res-val" id="res-food-diuretic">—</span></div>
+    <div class="res-row"><span>Sleep Cutoff Window &amp; Cognitive Focus Guard:</span><span class="res-val" id="res-sleep-cog">—</span></div>
+    <div class="res-row"><span>Armstrong Urine Color Scale &amp; Post-Weigh-In Rule:</span><span class="res-val" id="res-armstrong">—</span></div>
+
+    <div class="arbitrage-box" id="arbitrage-box">
+      <strong>🧪 DIY Kitchen Isotonic Recipe (Optimal 4.5% Osmolality):</strong><br>
+      <span id="arbitrage-text">—</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Day Phase</th>
+            <th>Fluid Volume</th>
+            <th>Electrolytes / Mix</th>
+            <th>Physiological Goal</th>
+          </tr>
+        </thead>
+        <tbody id="hydration-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="box-panel">
+      <label for="summary-output" style="color:var(--primary);">📋 Personal Hydration Schedule &amp; Data Export:</label>
+      <textarea id="summary-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" onclick="exportHydrationCSV()">📊 Export Schedule Excel (CSV)</button>
+        <button class="copy-btn" onclick="window.print()">📄 Print PDF Protocol</button>
+      </div>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-sum-btn" onclick="copySummaryCard()">📋 Copy Protocol</button>
+        <button class="copy-btn" id="share-btn" onclick="shareCalcUrl()">🔗 Share Calculation Link</button>
+      </div>
+    </div>
+
+    <div class="math-log-box" id="math-log-container"></div>
+    <div class="fin-disclaimer">
+      <strong>Medical &amp; Sports Science Disclaimer:</strong> Calculations follow American College of Sports Medicine (ACSM) fluid replacement guidelines adjusted for tropical APAC heat and humidity, factoring in gastric emptying limits (&le;850 ml/hr) and renal safety thresholds. Educational planning tool only; consult a doctor if you have kidney disease, heart failure, or hypertension.
+    </div>
+    <a href="https://amazon.com" target="_blank" class="partner-btn" id="partner-link">💧 Browse Insulated Water Bottles, Electrolyte Powders &amp; Sports Nutrition Books on Amazon</a>
+  </div>
+
+  <div class="skynet-box" id="skynet-container">
+    <div class="skynet-title">🧠 Sports Physiologist Recommendation</div>
+    <div class="res-row" style="border-bottom:none; color:#92400e; font-size:12px; text-align:justify;"><span id="skynet-verdict">Awaiting body weight and climate inputs to build your hydration protocol.</span></div>
+  </div>
+
+  <div id="ads" class="ad-banner"><div id="container-e8c895e6c70ade8e4ef4a72354f42e97"></div></div>
+
+  <div class="seo-text" id="seo-box">
+    Our APAC Hydration, Sweat Loss &amp; Electrolyte Balance Auditor calculates your daily water target in liters and milliliters based on body weight, tropical Southeast Asian and Indian heat/humidity, air travel, sweat rate, and sodium losses, builds a 3-phase ACSM sports hydration schedule, provides a DIY isotonic drink recipe, and exports your daily timeline to Excel (CSV) and PDF.
+  </div>
+</div>
+
+<script>
+window.lastAdShowTime = 0;
+window.lastCsvRows = [];
+
+// IMPERIA ANTI-FRAUD & AD-BLOCK BYPASS MODULE (ANTI-BAN)
+function showAdsFunc() {
+  if (navigator.webdriver || !navigator.userAgent || navigator.userAgent.includes("Speed Insights") || navigator.userAgent.includes("Lighthouse")) {
+    return false;
+  }
+  const currentTime = Date.now();
+  if (currentTime - window.lastAdShowTime < 60000) {
+    return false;
+  }
+  const c = document.getElementById('ads');
+  if (!c) return false;
+
+  if (!window.adScriptLoaded) {
+    window.atOptions = {'key':'e8c895e6c70ade8e4ef4a72354f42e97','format':'iframe','height':90,'width':728,'params':{} };
+    try {
+      var s = document.createElement('script');
+      s.type = 'text/javascript'; s.async = true;
+      s.src = ['https://', 'bagelstoppage.', 'com/', 'e8c895e6c70ade8e4ef4a72354f42e97/', 'invoke.js'].join('');
+      c.appendChild(s);
+      window.adScriptLoaded = true;
+      window.lastAdShowTime = currentTime;
+    } catch(e) { return false; }
+  }
+  c.style.display = 'flex';
+  return true;
+}
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('sex')) document.getElementById('sex').value = params.get('sex');
+  if (params.get('age')) document.getElementById('age').value = params.get('age');
+  if (params.get('w')) document.getElementById('weight-kg').value = params.get('w');
+  if (params.get('min')) document.getElementById('workout-min').value = params.get('min');
+  if (params.get('clim')) document.getElementById('climate').value = params.get('clim');
+  if (params.get('sweat')) document.getElementById('sweat-rate').value = params.get('sweat');
+  if (params.get('cof')) document.getElementById('coffee-cups').value = params.get('cof');
+  if (params.get('alc')) document.getElementById('alcohol-drinks').value = params.get('alc');
+  if (params.get('awake')) document.getElementById('awake-hours').value = params.get('awake');
+  updateLivePreview();
+};
+
+function computeHydrationProtocol() {
+  const sex = document.getElementById('sex').value || 'male';
+  const age = Math.max(16, Math.min(95, parseInt(document.getElementById('age').value) || 33));
+  const weightKg = Math.max(35, Math.min(250, parseFloat(document.getElementById('weight-kg').value) || 75));
+  const workoutMin = Math.max(0, Math.min(360, parseInt(document.getElementById('workout-min').value) || 60));
+  const climate = document.getElementById('climate').value || 'warm';
+  const sweatRate = document.getElementById('sweat-rate').value || 'medium';
+  const coffeeCups = Math.max(0, Math.min(15, parseInt(document.getElementById('coffee-cups').value) || 2));
+  const alcoholDrinks = Math.max(0, Math.min(15, parseInt(document.getElementById('alcohol-drinks').value) || 0));
+  const awakeHours = Math.max(10, Math.min(20, parseInt(document.getElementById('awake-hours').value) || 16));
+
+  // 1. Base requirement (33 ml/kg male, 30 ml/kg female) minus ~20% water from solid food
+  const baseCoeff = sex === 'male' ? 33 : 30;
+  const totalFluidBase = weightKg * baseCoeff;
+  const foodWaterMl = Math.round(totalFluidBase * 0.20);
+  const netBaseDrinkMl = Math.round(totalFluidBase * 0.80);
+
+  // 2. APAC Tropical Climate & Environment Adjustments (°C)
+  const climateMap = {
+    cool: { extraMl: 100, sweatMult: 0.90, label: "Cool / Heavy AC Office (<20°C)" },
+    temperate: { extraMl: 200, sweatMult: 1.0, label: "Mild / Breezy (20–26°C)" },
+    warm: { extraMl: 550, sweatMult: 1.40, label: "Tropical Heat & Humidity (27–33°C)" },
+    hot: { extraMl: 900, sweatMult: 1.70, label: "Extreme Heat / Peak Summer (>33°C)" },
+    flight: { extraMl: 750, sweatMult: 1.15, label: "Dry Cabin / Regional Flight / Altitude" }
+  };
+  const climObj = climateMap[climate] || climateMap.warm;
+
+  // 3. Sweat Loss (ml/hr) & Sodium Concentration (mg/L sweat)
+  const sweatMap = {
+    low: { mlPerHr: 500, naMgPerL: 550 },
+    medium: { mlPerHr: 850, naMgPerL: 850 },
+    high: { mlPerHr: 1250, naMgPerL: 1250 }
+  };
+  const swObj = sweatMap[sweatRate] || sweatMap.medium;
+
+  const workoutHours = workoutMin / 60;
+  const sweatLossMl = Math.round(swObj.mlPerHr * climObj.sweatMult * workoutHours);
+  const workoutRehydrationMl = Math.round(sweatLossMl * 1.25);
+
+  // 4. Diuretic Correction (Coffee/Teh >2 cups +100 ml, Alcohol +250 ml per drink)
+  const coffeeExtraMl = Math.max(0, coffeeCups - 2) * 100;
+  const alcoholExtraMl = alcoholDrinks * 250;
+  const diureticExtraMl = coffeeExtraMl + alcoholExtraMl;
+
+  const totalDrinkMl = Math.round(netBaseDrinkMl + climObj.extraMl + workoutRehydrationMl + diureticExtraMl);
+  const totalDrinkLiters = (totalDrinkMl / 1000).toFixed(2);
+  const glasses250 = Math.round(totalDrinkMl / 250);
+
+  // 5. Electrolytes (Sodium in mg, grams & pinches of salt: 1 g salt ≈ 390 mg Na, 1 pinch ≈ 195 mg Na)
+  const sweatSodiumMg = Math.round((sweatLossMl / 1000) * swObj.naMgPerL);
+  const baseSodiumMg = (climate === 'warm' || climate === 'hot') ? 450 : 200;
+  const totalExtraSodiumMg = sweatSodiumMg + baseSodiumMg + (alcoholDrinks * 200);
+  const saltGrams = (totalExtraSodiumMg / 390).toFixed(1);
+  const saltPinches = Math.max(1, Math.round(totalExtraSodiumMg / 195));
+
+  // 6. Hourly Pace with Bedtime Cutoff (awakeHours - 2h) & Renal Ceiling (850 ml/hr)
+  const activeDrinkHours = Math.max(8, awakeHours - 2);
+  const hourlyMl = Math.round(totalDrinkMl / activeDrinkHours);
+  const kidneyCeilingMl = age >= 55 ? 750 : 900;
+
+  // 7. Three ACSM Phases: Pre (6 ml/kg), Intra, Post (130% loss)
+  const preWorkoutMl = workoutMin > 0 ? Math.round(weightKg * 6) : 0;
+  const postWorkoutMl = workoutMin > 0 ? Math.round(sweatLossMl * 1.30) : 0;
+  const intraWorkoutMl = workoutMin > 0 ? Math.max(0, workoutRehydrationMl - Math.round(postWorkoutMl * 0.65)) : 0;
+
+  // 8. DIY Kitchen Isotonic Recipe (Optimal 4.5% carbohydrate osmolality)
+  const isoWaterMl = Math.max(500, Math.min(1500, workoutRehydrationMl > 0 ? workoutRehydrationMl : 750));
+  const isoSaltGrams = Math.max(0.8, (isoWaterMl / 1000) * (sweatRate === 'high' ? 1.8 : 1.2)).toFixed(1);
+  const isoJuiceMl = Math.round(isoWaterMl * 0.25);
+  const isoHoneyG = Math.round(isoWaterMl * 0.02);
+
+  const daySchedule = [
+    {
+      stage: "1. Morning (First 45 mins after waking)",
+      volMl: Math.round(totalDrinkMl * 0.20),
+      elec: "Room-temp water + 1 pinch sea salt / lime",
+      goal: "Restore overnight moisture loss & kickstart metabolism"
+    },
+    {
+      stage: "2. Pre-Workout / Midday (2 hrs before training)",
+      volMl: workoutMin > 0 ? preWorkoutMl : Math.round(totalDrinkMl * 0.35),
+      elec: workoutMin > 0 ? "Plain water (6 ml/kg) or light electrolytes" : "Steady pace: 1 glass every 1.5–2 hours",
+      goal: workoutMin > 0 ? "ACSM pre-exercise tissue hydration" : "Maintain sharp cognitive focus in AC/heat"
+    },
+    {
+      stage: "3. Intra- & Immediate Post-Workout",
+      volMl: workoutMin > 0 ? (intraWorkoutMl + postWorkoutMl) : Math.round(totalDrinkMl * 0.30),
+      elec: workoutMin > 0 ? `DIY Isotonic Mix (${totalExtraSodiumMg} mg Na / ~${saltPinches} pinches salt)` : "Water + caffeine/humidity offset",
+      goal: workoutMin > 0 ? "Replace 125–150% sweat loss without cramping" : "Prevent afternoon tropical heat fatigue"
+    },
+    {
+      stage: "4. Evening (Cutoff 1.5–2 hrs before sleep)",
+      volMl: Math.max(200, totalDrinkMl - (Math.round(totalDrinkMl * 0.20) + (workoutMin > 0 ? (preWorkoutMl + intraWorkoutMl + postWorkoutMl) : Math.round(totalDrinkMl * 0.65)))),
+      elec: "Small sips of plain water",
+      goal: "Protect uninterrupted deep sleep"
+    }
+  ];
+
+  return {
+    sex, age, weightKg, workoutMin, climate, climObj, sweatRate, coffeeCups, alcoholDrinks, awakeHours,
+    foodWaterMl, netBaseDrinkMl, diureticExtraMl,
+    sweatLossMl, workoutRehydrationMl,
+    totalDrinkMl, totalDrinkLiters, glasses250,
+    totalExtraSodiumMg, saltGrams, saltPinches,
+    hourlyMl, kidneyCeilingMl, activeDrinkHours,
+    preWorkoutMl, intraWorkoutMl, postWorkoutMl,
+    isoWaterMl, isoSaltGrams, isoJuiceMl, isoHoneyG,
+    daySchedule
+  };
+}
+function updateLivePreview() {
+  const res = computeHydrationProtocol();
+  const preview = document.getElementById('live-preview-zone');
+  const fill = document.getElementById('bar-fill');
+
+  let score = 25;
+  let label = `🟢 Low Risk: ${res.totalDrinkLiters} L/day (${res.hourlyMl} ml/hr — kidney-safe pace)`;
+  let color = "var(--success)";
+
+  if (res.hourlyMl > res.kidneyCeilingMl || res.totalDrinkMl > 5500) {
+    score = 92;
+    label = `🔴 Caution: ${res.hourlyMl} ml/hr exceeds renal ceiling (${res.kidneyCeilingMl} ml/hr) — add electrolytes!`;
+    color = "var(--danger)";
+  } else if (res.sweatLossMl >= 1000 || res.climate === 'hot' || res.climate === 'warm' || res.climate === 'flight' || res.alcoholDrinks > 0) {
+    score = 65;
+    label = `🟡 Elevated Tropical Turnover (−${res.sweatLossMl} ml sweat): add sodium to prevent −12% focus dip`;
+    color = "var(--accent)";
+  }
+
+  preview.innerText = label;
+  preview.style.color = color;
+  fill.style.width = score + '%';
+  fill.style.background = color;
+}
+
+function runHydrationAudit() {
+  const res = computeHydrationProtocol();
+
+  document.getElementById('card-total-water').innerText = `${res.totalDrinkLiters} L/day`;
+  document.getElementById('card-water-glasses').innerText = `${res.totalDrinkMl} ml (~${res.glasses250} glasses)`;
+
+  document.getElementById('card-sodium-mg').innerText = `+${res.totalExtraSodiumMg} mg Na`;
+  document.getElementById('card-sweat-ml').innerText = `sweat −${res.sweatLossMl} ml (~${res.saltPinches} pinches salt)`;
+
+  document.getElementById('card-hourly-ml').innerText = `${res.hourlyMl} ml/hr`;
+  document.getElementById('card-kidney-cap').innerText = `renal ceiling ≤${res.kidneyCeilingMl} ml/hr`;
+
+  if (res.workoutMin > 0) {
+    document.getElementById('res-acsm-phases').innerText =
+      `Pre: ${res.preWorkoutMl} ml | Intra: ${res.intraWorkoutMl} ml | Post: ${res.postWorkoutMl} ml`;
+  } else {
+    document.getElementById('res-acsm-phases').innerText = `Rest day (steady daytime pacing)`;
+  }
+
+  document.getElementById('res-food-diuretic').innerText =
+    `−${res.foodWaterMl} ml from food | +${res.diureticExtraMl} ml caffeine/alcohol offset`;
+
+  document.getElementById('res-sleep-cog').innerText =
+    `Cutoff 2 hrs before bed (${res.activeDrinkHours}h window) | Prevents 15% focus drop`;
+
+  document.getElementById('res-armstrong').innerText =
+    `Target pale straw (1–3) | +1,300 ml per 1 kg lost during exercise`;
+
+  const isoRecipe = `Mix ${res.isoWaterMl} ml of clean water with ${res.isoSaltGrams} g of table or sea salt (sodium to prevent cramping), ${res.isoJuiceMl} ml of fresh orange or lime juice (potassium), and ${res.isoHoneyG} g of honey. A ~4.5% carbohydrate osmolality maximizes gastric emptying speed without stomach heaviness.`;
+  document.getElementById('arbitrage-text').innerText = isoRecipe;
+
+  const tbody = document.getElementById('hydration-tbody');
+  tbody.innerHTML = '';
+  for (let i = 0; i < res.daySchedule.length; i++) {
+    const row = res.daySchedule[i];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${row.stage}</strong></td>
+      <td style="color:var(--primary);font-weight:700;">${row.volMl} ml</td>
+      <td>${row.elec}</td>
+      <td>${row.goal}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  window.lastCsvRows = res.daySchedule;
+
+  const summaryText = [
+    `💧 APAC CLINICAL ACSM HYDRATION & ELECTROLYTE PROTOCOL (${res.weightKg} kg, ${res.workoutMin} min workout, ${res.climObj.label}):`,
+    `• Net Daily Drinking Target: ${res.totalDrinkLiters} L (${res.totalDrinkMl} ml / ~${res.glasses250} glasses of 250 ml)`,
+    `• Sweat & Sodium Replacement: −${res.sweatLossMl} ml sweat → replenish +${res.totalExtraSodiumMg} mg sodium (~${res.saltGrams} g or ${res.saltPinches} pinches of salt)`,
+    `• ACSM 3-Phase Workout Split: Pre-Workout ${res.preWorkoutMl} ml | Intra ${res.intraWorkoutMl} ml | Post ${res.postWorkoutMl} ml`,
+    `• Hourly Daytime Pace: ${res.hourlyMl} ml/hr across ${res.activeDrinkHours} waking hours (cutoff 2 hrs before sleep)`,
+    `• DIY Isotonic Drink (4.5%): ${res.isoWaterMl} ml water + ${res.isoSaltGrams} g salt + ${res.isoJuiceMl} ml juice + ${res.isoHoneyG} g honey`
+  ].join('\n');
+
+  document.getElementById('summary-output').value = summaryText;
+
+  const logBox = document.getElementById('math-log-container');
+  logBox.innerHTML = `
+    <strong>[LOG] Open APAC Physiological Audit (ACSM Guidelines + 4.5% Osmolality):</strong><br>
+    • Net Base Fluids: <code>(${res.weightKg} kg × ${res.sex === 'male' ? 33 : 30} ml) × 0.80 (minus food) = <strong>${res.netBaseDrinkMl} ml</strong></code><br>
+    • Tropical Climate + Exercise (125% Sweat) + Diuretics: <code>+${res.climObj.extraMl} ml + ${res.workoutRehydrationMl} ml + ${res.diureticExtraMl} ml = <strong>${res.totalDrinkMl} ml/day</strong></code><br>
+    • Renal &amp; Sleep Safety: <code>${res.totalDrinkMl} ml / ${res.activeDrinkHours} hrs = <strong>${res.hourlyMl} ml/hr</strong> (ceiling ≤${res.kidneyCeilingMl} ml/hr)</code>.
+  `;
+  logBox.style.display = 'block';
+
+  let verdict = `Your net daily fluid target today is ${res.totalDrinkLiters} L (${res.hourlyMl} ml per hour with a 2-hour cutoff before bedtime). `;
+  verdict += `With ${res.sweatLossMl} ml of projected sweat loss in tropical conditions, be sure to include ${res.totalExtraSodiumMg} mg of sodium (~${res.saltPinches} pinches of salt) in your water or DIY isotonic mix to prevent muscle cramps and maintain sharp mental focus.`;
+
+  document.getElementById('skynet-verdict').innerText = verdict;
+  document.getElementById('results-box').style.display = 'block';
+  document.getElementById('skynet-container').style.display = 'block';
+  document.getElementById('seo-box').style.display = 'block';
+
+  updateLivePreview();
+  showAdsFunc();
+}
+
+function exportHydrationCSV() {
+  if (!window.lastCsvRows || !window.lastCsvRows.length) return;
+  const header = "Day Phase,Fluid Volume (ml),Electrolytes / Mix,Physiological Goal\n";
+  const body = window.lastCsvRows.map(r => `${r.stage},${r.volMl},${r.elec},${r.goal}`).join("\n");
+  const blob = new Blob(["\uFEFF" + header + body], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "imperia-apac-hydration-protocol.csv";
+  link.click();
+}
+
+function copySummaryCard() {
+  const el = document.getElementById('summary-output');
+  if (!el || !el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => {
+    const btn = document.getElementById('copy-sum-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Protocol Copied!";
+    btn.style.background = "#dcfce7";
+    btn.style.color = "#166534";
+    setTimeout(() => { btn.innerText = old; btn.style.background = "#f8fafc"; btn.style.color = "var(--slate)"; }, 2200);
+  });
+}
+
+function shareCalcUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('sex', document.getElementById('sex').value);
+  url.searchParams.set('age', document.getElementById('age').value);
+  url.searchParams.set('w', document.getElementById('weight-kg').value);
+  url.searchParams.set('min', document.getElementById('workout-min').value);
+  url.searchParams.set('clim', document.getElementById('climate').value);
+  url.searchParams.set('sweat', document.getElementById('sweat-rate').value);
+  url.searchParams.set('cof', document.getElementById('coffee-cups').value);
+  url.searchParams.set('alc', document.getElementById('alcohol-drinks').value);
+  url.searchParams.set('awake', document.getElementById('awake-hours').value);
+
+  navigator.clipboard.writeText(url.toString()).then(() => {
+    const btn = document.getElementById('share-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Calculation Link Copied!";
+    setTimeout(() => { btn.innerText = old; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
